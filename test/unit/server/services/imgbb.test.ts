@@ -30,12 +30,11 @@ async function loadService() {
 }
 
 describe('ImgBB upload provider', () => {
-    it('uploads an image and maps the response urls', async () => {
+    it('uploads an image and accepts a response with only the image URL', async () => {
         readFile.mockResolvedValue('base64-data')
         const fetchMock = vi.fn().mockResolvedValue({
             data: {
                 url: ' https://full ',
-                display_url: ' https://display ',
             },
         })
         vi.stubGlobal('$fetch', fetchMock)
@@ -45,7 +44,6 @@ describe('ImgBB upload provider', () => {
 
         await expect(provider.uploadImage('/tmp/image.png')).resolves.toEqual({
             url: 'https://full',
-            displayUrl: 'https://display',
         })
         expect(fetchMock).toHaveBeenCalledWith('https://api.imgbb.com/1/upload?key=secret%20key', {
             method: 'POST',
@@ -64,14 +62,13 @@ describe('ImgBB upload provider', () => {
         })
     })
 
-    it('rejects payloads without both urls', async () => {
+    it('rejects payloads with a blank image URL', async () => {
         readFile.mockResolvedValue('base64-data')
         vi.stubGlobal(
             '$fetch',
             vi.fn().mockResolvedValue({
                 data: {
-                    url: 'https://full',
-                    display_url: ' ',
+                    url: ' ',
                 },
             })
         )
@@ -82,7 +79,7 @@ describe('ImgBB upload provider', () => {
             message: 'image_upload_failed',
         })
         expect(logger.warn).toHaveBeenCalledWith(
-            'ImgBB upload response missing expected URLs.',
+            'ImgBB upload response missing the expected URL.',
             expect.objectContaining({
                 filePath: '/tmp/image.png',
                 issues: expect.any(Array),

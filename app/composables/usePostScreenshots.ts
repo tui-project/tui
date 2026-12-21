@@ -3,7 +3,6 @@ export type ScreenshotResponse = {
     screenshots: Array<{
         order: number
         url: string
-        thumbnailUrl?: string
     }>
 }
 

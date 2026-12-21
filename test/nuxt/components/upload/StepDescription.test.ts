@@ -17,7 +17,7 @@ const applyImageLoadingMock = vi.fn()
 const bbcodeError = ref<string | undefined>(undefined)
 const screenshotLoading = ref(false)
 const screenshotFetchError = ref<{ data?: { message?: string; data?: { missingFields?: string[] } } } | undefined>(undefined)
-const screenshotData = ref<{ screenshots: Array<{ order: number; url: string; thumbnailUrl?: string }> } | null>(null)
+const screenshotData = ref<{ screenshots: Array<{ order: number; url: string }> } | null>(null)
 
 vi.mock('~/composables/useBbcodeRender', () => ({
     useBbcodeRender: () => ({
@@ -179,8 +179,8 @@ describe('StepDescription', () => {
         executeScreenshotsMock.mockImplementation(async () => {
             screenshotData.value = {
                 screenshots: [
-                    { order: 1, url: 'https://one', thumbnailUrl: 'https://thumb-one' },
-                    { order: 2, url: 'https://two', thumbnailUrl: 'https://thumb-two' },
+                    { order: 1, url: 'https://one' },
+                    { order: 2, url: 'https://two' },
                 ],
             }
         })
@@ -201,7 +201,7 @@ describe('StepDescription', () => {
         await waitFor(() => {
             expect(executeScreenshotsMock).toHaveBeenCalled()
             expect(textarea.value).toContain('[center]')
-            expect(textarea.value).toContain('[url=https://one][img=500]https://thumb-one[/img][/url] [url=https://two][img=500]https://thumb-two[/img][/url]')
+            expect(textarea.value).toContain('[url=https://one][img=500]https://one[/img][/url] [url=https://two][img=500]https://two[/img][/url]')
             expect(textarea.value).toContain('Screenshots were tone mapped from HDR to SDR for reference.')
         })
     })
@@ -209,7 +209,7 @@ describe('StepDescription', () => {
     it('adds screenshots without a leading newline when the description is empty', async () => {
         const user = userEvent.setup({ delay: null })
         executeScreenshotsMock.mockImplementation(async () => {
-            screenshotData.value = { screenshots: [{ order: 1, url: 'https://one', thumbnailUrl: 'https://thumb-one' }] }
+            screenshotData.value = { screenshots: [{ order: 1, url: 'https://one' }] }
         })
 
         await renderSuspended(StepDescription, {

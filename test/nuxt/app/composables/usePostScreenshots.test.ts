@@ -59,9 +59,9 @@ describe('usePostScreenshots', () => {
         await renderSuspended(Wrapper)
         const unsorted: ScreenshotResponse = {
             screenshots: [
-                { order: 3, url: 'https://three', thumbnailUrl: 'https://thumb-three' },
-                { order: 1, url: 'https://one', thumbnailUrl: 'https://thumb-one' },
-                { order: 2, url: 'https://two', thumbnailUrl: 'https://thumb-two' },
+                { order: 3, url: 'https://three' },
+                { order: 1, url: 'https://one' },
+                { order: 2, url: 'https://two' },
             ],
         }
         const result = capturedTransform!(unsorted)
@@ -69,7 +69,7 @@ describe('usePostScreenshots', () => {
     })
 
     it('exposes data from useApiFetch', async () => {
-        const response: ScreenshotResponse = { screenshots: [{ order: 1, url: 'https://img', thumbnailUrl: 'https://thumb' }] }
+        const response: ScreenshotResponse = { screenshots: [{ order: 1, url: 'https://img' }] }
         executeMock.mockImplementation(async () => {
             dataRef.value = response
         })

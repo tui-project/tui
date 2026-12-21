@@ -43,7 +43,7 @@ beforeEach(() => {
         { order: 2, outputPath: '/tmp/two.png' },
     ])
     uploadImage.mockReset()
-    uploadImage.mockResolvedValueOnce({ url: 'https://full-1', displayUrl: 'https://display-1' }).mockResolvedValueOnce({ url: 'https://full-2', displayUrl: 'https://display-2' })
+    uploadImage.mockResolvedValueOnce({ url: 'https://full-1' }).mockResolvedValueOnce({ url: 'https://full-2' })
     createImageUploadProvider.mockReturnValue({ uploadImage })
 })
 
@@ -90,8 +90,8 @@ describe('screenshot generator service', () => {
 
         await expect(createScreenshots('/media/movie.mkv', true, false)).resolves.toEqual({
             screenshots: [
-                { order: 1, url: 'https://full-1', thumbnailUrl: 'https://display-1' },
-                { order: 2, url: 'https://full-2', thumbnailUrl: 'https://display-2' },
+                { order: 1, url: 'https://full-1' },
+                { order: 2, url: 'https://full-2' },
             ],
         })
 
@@ -113,8 +113,8 @@ describe('screenshot generator service', () => {
 
         await expect(createScreenshots('/media/show', false, true)).resolves.toEqual({
             screenshots: [
-                { order: 1, url: 'https://full-1', thumbnailUrl: 'https://display-1' },
-                { order: 2, url: 'https://full-2', thumbnailUrl: 'https://display-2' },
+                { order: 1, url: 'https://full-1' },
+                { order: 2, url: 'https://full-2' },
             ],
         })
 

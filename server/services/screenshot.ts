@@ -16,7 +16,6 @@ export interface ScreenshotResult {
     screenshots: Array<{
         order: number
         url: string
-        thumbnailUrl: string
     }>
 }
 
@@ -63,7 +62,6 @@ export async function createScreenshots(inputPath: string, hdr: boolean, tv: boo
                 return {
                     order: screenshot.order,
                     url: uploaded.url,
-                    thumbnailUrl: uploaded.displayUrl,
                 }
             })
         )
