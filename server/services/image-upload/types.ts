@@ -1,6 +1,5 @@
 export interface UploadedImage {
     url: string
-    displayUrl: string
 }
 
 export interface ImageUploadProvider {

@@ -113,7 +113,7 @@ async function addScreenshots() {
         return
     }
 
-    const block = response.screenshots.map((screenshot) => `[url=${screenshot.url}][img=500]${screenshot.thumbnailUrl}[/img][/url]`).join(' ')
+    const block = response.screenshots.map((screenshot) => `[url=${screenshot.url}][img=500]${screenshot.url}[/img][/url]`).join(' ')
     const needsLeadingNewLine = description.value.length > 0 && !description.value.endsWith('\n')
     const prefix = `${needsLeadingNewLine ? '\n' : ''}[center]\n[font=Courier New][size=26]Screenshots[/size][/font]\n`
     const suffix = '\n[/center]\n'

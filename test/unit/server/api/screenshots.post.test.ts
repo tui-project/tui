@@ -29,7 +29,7 @@ beforeEach(() => {
     })
     resolvePathWithinAnyRoot.mockImplementation(async (path) => path)
     createScreenshots.mockResolvedValue({
-        screenshots: [{ order: 1, url: 'https://full', thumbnailUrl: 'https://display' }],
+        screenshots: [{ order: 1, url: 'https://full' }],
     })
 })
 
@@ -83,7 +83,7 @@ describe('POST /api/screenshots route handler', () => {
         const handler = await loadHandler()
 
         await expect(handler({} as never)).resolves.toEqual({
-            screenshots: [{ order: 1, url: 'https://full', thumbnailUrl: 'https://display' }],
+            screenshots: [{ order: 1, url: 'https://full' }],
         })
         expect(createScreenshots).toHaveBeenCalledWith('/canonical/media/file.mkv', true, true)
     })
