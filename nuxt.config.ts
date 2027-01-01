@@ -29,8 +29,10 @@ export default defineNuxtConfig({
         optimizeDeps: {
             include: ['zod'],
         },
-        css: {
-            devSourcemap: false,
-        },
+        dev: {
+            sourcemap: {
+                css: true,
+            }
+        }
     },
 })
