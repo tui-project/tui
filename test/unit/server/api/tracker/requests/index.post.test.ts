@@ -45,41 +45,41 @@ async function loadHandler() {
         readBody,
         setResponseStatus,
     }))
-    vi.doMock('../../../../server/utils/logger', () => ({
+    vi.doMock('../../../../../../server/utils/logger', () => ({
         createLogger: () => logger,
     }))
-    vi.doMock('../../../../server/repositories/generic-torrent-cache-repository', () => ({
+    vi.doMock('../../../../../../server/repositories/generic-torrent-cache-repository', () => ({
         findGenericTorrentCacheByFilepath,
         saveGenericTorrentCache,
     }))
-    vi.doMock('../../../../server/repositories/tracker-request-repository', () => ({
+    vi.doMock('../../../../../../server/repositories/tracker-request-repository', () => ({
         saveTrackerRequest,
         updateTrackerRequestStatus,
         updateTrackerRequestTorrentCreationProgress,
         updateTrackerItem,
     }))
-    vi.doMock('../../../../server/repositories/settings-repository', () => ({
+    vi.doMock('../../../../../../server/repositories/settings-repository', () => ({
         getSettings,
     }))
-    vi.doMock('../../../../server/services/torrent', () => ({
+    vi.doMock('../../../../../../server/services/torrent', () => ({
         createGenericTorrent,
         createTrackerTorrent,
     }))
-    vi.doMock('../../../../server/services/tracker/tracker-factory', () => ({
+    vi.doMock('../../../../../../server/services/tracker/tracker-factory', () => ({
         createTrackerService,
     }))
-    vi.doMock('../../../../server/utils/file-system', () => ({
+    vi.doMock('../../../../../../server/utils/file-system', () => ({
         resolveMediaFilePath,
         resolvePathWithinAnyRoot,
     }))
-    vi.doMock('../../../../server/services/mediainfo', () => ({
+    vi.doMock('../../../../../../server/services/mediainfo', () => ({
         analyzeMediaFileAsText,
     }))
-    vi.doMock('../../../../server/services/torrent-client', () => ({
+    vi.doMock('../../../../../../server/services/torrent-client', () => ({
         injectTorrent,
     }))
 
-    const { default: handler } = await import('../../../../server/api/tracker/requests/index.post')
+    const { default: handler } = await import('../../../../../../server/api/tracker/requests/index.post')
     return handler
 }
 

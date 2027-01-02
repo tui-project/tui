@@ -17,14 +17,14 @@ beforeEach(() => {
 })
 
 async function loadHandler() {
-    vi.doMock('../../../../server/repositories/tracker-request-repository', () => ({
+    vi.doMock('../../../../../../server/repositories/tracker-request-repository', () => ({
         getTrackerRequests,
         getTrackerRequestsByGroup,
     }))
-    vi.doMock('../../../../server/utils/logger', () => ({ createLogger: () => logger }))
-    vi.doMock('../../../../server/utils/request-validator', () => ({ parseValidatedQuery }))
+    vi.doMock('../../../../../../server/utils/logger', () => ({ createLogger: () => logger }))
+    vi.doMock('../../../../../../server/utils/request-validator', () => ({ parseValidatedQuery }))
 
-    const { default: handler } = await import('../../../../server/api/tracker/requests/index.get')
+    const { default: handler } = await import('../../../../../../server/api/tracker/requests/index.get')
     return handler
 }
 

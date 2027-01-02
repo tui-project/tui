@@ -22,11 +22,11 @@ async function loadService() {
     vi.doMock('h3', () => ({
         createError,
     }))
-    vi.doMock('../../../../server/utils/logger', () => ({
+    vi.doMock('../../../../../server/utils/logger', () => ({
         createLogger: () => logger,
     }))
 
-    return import('../../../../server/services/image-upload/imgbb')
+    return import('../../../../../server/services/image-upload/imgbb')
 }
 
 describe('ImgBB upload provider', () => {

@@ -196,9 +196,13 @@ describe('upload page', () => {
             await waitFor(() => expect(wrapper.text()).toContain('Select media source'))
         })
 
-        it('allows starting from media selection when loading fails', async () => {
+        it.each(['missing request', 'offline source'])('allows starting from media selection for a %s', async (reason) => {
             sourceQuery.value = { source: 'missing' }
-            fetchMock.mockRejectedValue(new Error('not_found'))
+            if (reason === 'missing request') {
+                fetchMock.mockRejectedValueOnce(new Error('not_found'))
+            } else {
+                fetchMock.mockResolvedValueOnce({ filepath: '/offline', folder: null })
+            }
             await renderSuspended(UploadPage)
             expect(await screen.findByText('Unable to reuse this upload request.')).toBeTruthy()
             expect(await screen.findByText('Select media source')).toBeTruthy()

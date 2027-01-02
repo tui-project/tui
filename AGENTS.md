@@ -31,28 +31,31 @@ For a version-only release update that changes only package version metadata and
 
 ## Server Route Conventions
 
-- Use Nitro file routes in `server/api`.
+Before changing an endpoint, check the closest route, its callers in `app/composables`, and its API tests. See `server/api/tracker/requests/index.get.ts` for paginated reads and `index.post.ts` in the same directory for creation and background work.
+
+- Use Nitro file routes in `server/api` with method suffixes such as `index.get.ts`, `index.post.ts`, and `[id].patch.ts`. Read dynamic segments with `getRouterParam`.
 - Keep route handlers thin. Validation, logging, and response shaping can live in the route; database interactions should go through repositories.
 - Existing route files use direct default exports with `defineEventHandler`.
-- Import explicit helpers such as `readBody` and `createError` from `h3` when needed.
+- Import explicit helpers such as `getRouterParam` and `createError` from `h3` when needed.
+- Define Zod schemas for request bodies and structured queries. Reuse shared schemas such as `MetadataSchema`. Use `await parseValidatedBody(...)` and synchronous `parseValidatedQuery(...)` from `server/utils/request-validator.ts`. Validate before writes or background work. Use `onInvalid` for safe warning logs and `errorMessage` for endpoint-specific identifiers such as `invalid_query`.
+- Keep setup and authentication checks in `server/middleware/setup-required.ts` and `session-required.ts`. Check both bypass lists when adding a public route. Preserve the distinct handling of page redirects, API errors, and stream events.
+- Preserve status codes and response shapes used by existing callers. Return `{ items, total }` for paginated lists. Shape responses explicitly when the stored model includes internal fields, as in `server/api/settings-response.ts`.
 - For expected API error responses (for example validation errors or conflict states), prefer `createError` with:
     - `statusCode`: HTTP status code
     - `message`: stable machine-readable identifier
 - When returning expected API error responses, add a `warn` log with useful non-sensitive context.
 
-Example route pattern:
+## Services and Background Work
 
-```ts
-export default defineEventHandler(async () => {
-    return {
-        ok: true,
-    }
-})
-```
+- Put business logic and external integrations in `server/services`. Keep tracker-specific behavior in `server/services/tracker/trackers`, use `tracker-factory.ts` to resolve a tracker, and reuse `unit3d-tracker.ts` for shared UNIT3D behavior.
+- For user-supplied media paths, use `resolvePathWithinAnyRoot` from `server/utils/file-system.ts` with the configured media roots. Pass the canonical path to repositories and services. Use `runCommand` from `server/utils/process.ts` with a separate argument array for media tools.
+- For queued uploads, persist the pending request before scheduling the service with `event.waitUntil(...)`. Return HTTP 201 with `{ id, status }` for creation. Keep progress, per-tracker results, final status, and temporary file cleanup in the upload service. See `server/services/tracker-upload.ts`.
+- Publish persisted updates through `server/events`. For server-sent events, use `createEventStream`, send an initial `snapshot`, preserve the event names and IDs consumed by the client, and register `onClosed(unsubscribe)`. See `server/api/tracker/requests/stream.get.ts`.
 
 ## Repository Conventions
 
-- Put database interaction modules in `server/repositories`.
+- Put persisted models in `server/model` and database interaction modules in `server/repositories`. Use the NeDB async APIs and keep filtering, sorting, pagination, and updates in the repository.
+- When callers need the updated document, use `updateAsync` with `returnUpdatedDocs: true` and handle a missing document before publishing an event. Preserve unrelated fields when applying partial updates.
 - Repository method names should be contextual and use clear verb-first names. Include the entity in the method name when it improves readability across imports/call sites. For example, use `createUser`, `findAllUsers`, `userCount`, `createSession`, and `getSettings`.
 - Datastore readiness is handled during app bootstrap; repository methods should not add per-method `autoloadPromise` waits.
 - Keep raw datastore exports in `server/utils/db.ts`; application code should usually use repositories instead of importing collections directly.
@@ -60,7 +63,7 @@ export default defineEventHandler(async () => {
 
 ## Logging
 
-- Use `logger` from `server/utils/logger.ts`.
+- Create a module-scoped logger with `createLogger` from `server/utils/logger.ts`. Use `createLogger('API')` in routes, `repository:<entity>` in repositories, and the service name in services. Pass structured context such as a request ID and tracker code.
 - Log request receipt at `debug` when useful.
 - Use `info` for meaningful state transitions or actions, not every successful read.
 - Do not log passwords, password hashes, tokens, or secrets.
@@ -74,7 +77,21 @@ For setup status specifically:
 
 API behavior tests should live under `test/e2e/server/api`. Focused route-handler tests that mock dependencies may live under `test/unit/server/api`.
 
+- Use `test/e2e/setup.ts` for API integration tests. Set temporary `DATABASE_DIR` and `LOG_DIR` before setup, isolate media fixtures, and remove temporary directories in teardown. Exercise protected routes with a session from the login endpoint.
+- Assert the response status, payload, and stable error identifiers. For mutations, verify rejected inputs cause no writes or scheduled work. For background jobs and streams, cover relevant failure paths, persisted transitions, and cleanup. Mock external services and media commands in focused unit tests.
+
 Nuxt browser e2e page tests should use `@nuxt/test-utils/e2e` with `vitest` (not `@playwright/test` runner). Use Playwright page APIs for interactions and selectors.
+
+Mirror source paths when naming tests. Keep the original basename, including `index`, dynamic segments, and HTTP method suffixes, before `.test.ts` or `.spec.ts`.
+
+- Unit tests mirror the full source path under `test/unit/`. For example, `server/api/tracker/requests/[id].get.ts` maps to `test/unit/server/api/tracker/requests/[id].get.test.ts` and `server/services/image-upload/provider.ts` maps to `test/unit/server/services/image-upload/provider.test.ts`.
+- Single-handler API e2e tests follow the same layout under `test/e2e/server/api/`. A suite exercising several methods together can use the resource name, such as `test/e2e/server/api/tracker/requests.test.ts`.
+- Nuxt runtime tests mirror paths relative to `app/` under `test/nuxt/`. For example, `app/composables/useGetPaths.ts` maps to `test/nuxt/composables/useGetPaths.test.ts`.
+
+- `app/pages/history/index.vue` -> `test/nuxt/pages/history/index.test.ts`
+- `app/pages/history/[id].vue` -> `test/nuxt/pages/history/[id].test.ts`
+
+When moving or renaming a source file, move its matching tests in the same change. Update imports, mock paths, and other references, then run the affected test directories to verify Vitest discovers every suite.
 
 Nuxt component/page tests under `test/nuxt` should prefer Testing Library patterns:
 
@@ -129,9 +146,21 @@ Types exported from `shared/types/` are auto-imported by Nuxt 4 and available gl
 
 This auto-import convention applies to app and server consumers. Modules inside `shared/types/` must explicitly import runtime values they use from other shared modules. Do not rely on generated Nuxt globals for cross-module runtime dependencies, because direct imports in unit tests execute before those globals are installed. Type-only cross-module imports may also be explicit when needed to keep the shared module independently valid.
 
+## Frontend Pages
+
+Before adding or changing a page, compare its layout, loading and error states, and actions with the closest existing page. Use `app/pages/index.vue` for Dashboard cards, `app/pages/history/index.vue` for tables, and `app/pages/settings.vue` for forms.
+
+- In the dashboard layout, wrap the page in `PageContainer` and use `PageHeader` for the page title and optional description. Use `UCard variant="subtle"` for grouped sections where the matching page uses cards.
+- Keep page-specific markup and formatting in the page. Extract a component for reusable UI or a distinct interaction with its own state.
+- For initial page loads, use a `space-y-2` wrapper with three explicit `<USkeleton class="h-20 w-full" />` elements. For table rows use `h-12 w-full` as in History. Size inline loaders to the content they replace.
+- For page load errors, use `UAlert` with `color="error"`, `variant="soft"`, a short resource-specific `title`, and a recovery `description`. Use "Please try again in a moment." for retryable reads. Reserve reconnecting messages for streams that actually reconnect.
+- Render loading, error, empty, and populated states as applicable. Keep existing data visible during background refreshes or stream reconnection.
+- For icon-only actions in cards and tables, wrap `UButton` in `UTooltip` and match the tooltip text to the button's `aria-label`. Use `:to` for navigation and `@click` for actions. Use `@click.stop` only when an ancestor handles the same click, such as a clickable History row.
+- In page tests, check the loading placeholder count and sizing, error title and recovery text, and action labels and destinations. Cover route changes for pages that fetch by route parameter.
+
 ## Frontend Composables
 
-Composables under `app/composables/` wrap `useFetch` with `immediate: false, watch: false` and return `{ pending, error, data, execute }`. Name them with a verb prefix matching the HTTP method: `useGet*` for GET, `usePost*` for POST, `usePatch*` for PATCH. Do not expose a manual `loading` ref — use `pending` from `useFetch`.
+Put page API calls in HTTP composables under `app/composables/`. Use the project's `useApiFetch` wrapper for shared authentication handling. Configure it with `immediate: false, watch: false` and return `{ pending, error, data, execute }`. Name them with a verb prefix matching the HTTP method: `useGet*` for GET, `usePost*` for POST, `usePatch*` for PATCH. Do not expose a manual `loading` ref — use `pending` from `useFetch`.
 
 Non-HTTP utility composables (e.g. `useBbcodeRender`, `useDescriptionFooter`, `useTrackerRequestStatus`) do not wrap `useFetch` and are named descriptively without a method prefix.
 

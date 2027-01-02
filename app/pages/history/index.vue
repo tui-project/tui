@@ -148,8 +148,20 @@ function formatDate(value?: Date) {
                                     </td>
                                     <td class="px-3 py-3 pr-4 whitespace-nowrap text-muted">{{ formatDate(request.createdAt) }}</td>
                                     <td class="px-3 py-3">
-                                        <div v-if="!hasOtherUploads(request) && hasFinalStatus(request.status)" class="flex items-center gap-2">
-                                            <UTooltip text="Clone">
+                                        <div class="flex items-center gap-2">
+                                            <UTooltip text="View upload request">
+                                                <UButton
+                                                    :to="{ name: 'history-id', params: { id: request.id } }"
+                                                    size="sm"
+                                                    variant="soft"
+                                                    color="neutral"
+                                                    icon="i-lucide-eye"
+                                                    square
+                                                    aria-label="View upload request"
+                                                    @click.stop
+                                                />
+                                            </UTooltip>
+                                            <UTooltip v-if="!hasOtherUploads(request) && hasFinalStatus(request.status)" text="Clone">
                                                 <UButton
                                                     :to="{ path: '/upload', query: { source: request.id } }"
                                                     size="sm"
@@ -161,7 +173,7 @@ function formatDate(value?: Date) {
                                                     @click.stop
                                                 />
                                             </UTooltip>
-                                            <UTooltip v-if="isRetryable(request.status)" text="Retry">
+                                            <UTooltip v-if="!hasOtherUploads(request) && isRetryable(request.status)" text="Retry">
                                                 <UButton
                                                     size="sm"
                                                     variant="soft"
@@ -229,8 +241,19 @@ function formatDate(value?: Date) {
                                                         </td>
                                                         <td class="px-3 py-2.5 pr-4 whitespace-nowrap text-muted">{{ formatDate(attempt.createdAt) }}</td>
                                                         <td class="px-3 py-2.5">
-                                                            <div v-if="hasFinalStatus(attempt.status)" class="flex items-center gap-2">
-                                                                <UTooltip text="Clone">
+                                                            <div class="flex items-center gap-2">
+                                                                <UTooltip text="View upload request">
+                                                                    <UButton
+                                                                        :to="{ name: 'history-id', params: { id: attempt.id } }"
+                                                                        size="sm"
+                                                                        variant="soft"
+                                                                        color="neutral"
+                                                                        icon="i-lucide-eye"
+                                                                        square
+                                                                        aria-label="View upload request"
+                                                                    />
+                                                                </UTooltip>
+                                                                <UTooltip v-if="hasFinalStatus(attempt.status)" text="Clone">
                                                                     <UButton
                                                                         :to="{ path: '/upload', query: { source: attempt.id } }"
                                                                         size="sm"

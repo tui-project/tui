@@ -17,16 +17,10 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 404, message: 'not_found' })
     }
 
-    const source = await stat(request.filepath).catch(() => {
-        logger.warn('Tracker upload request source path is unavailable.', { id })
-        throw createError({ statusCode: 400, message: 'source_unavailable' })
-    })
-
+    const source = await stat(request.filepath).catch(() => null)
     return {
-        filepath: request.filepath,
-        folder: source.isDirectory(),
+        ...request,
         filename: basename(request.filepath),
-        metadata: request.metadata,
-        description: request.description,
+        folder: source?.isDirectory() ?? null,
     }
 })

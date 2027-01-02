@@ -32,7 +32,7 @@ export default defineNuxtConfig({
         dev: {
             sourcemap: {
                 css: true,
-            }
-        }
+            },
+        },
     },
 })

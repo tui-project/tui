@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { athTrackerService } from '../../../../../server/services/tracker/trackers/ath'
-import { parseMetadataFromName } from '../../../../../server/services/media-name-parser'
+import { athTrackerService } from '../../../../../../server/services/tracker/trackers/ath'
+import { parseMetadataFromName } from '../../../../../../server/services/media-name-parser'
 
-vi.mock('../../../../../server/utils/logger', () => ({
+vi.mock('../../../../../../server/utils/logger', () => ({
     createLogger: () => ({ trace: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }))
 
-vi.mock('../../../../../server/services/media-name-parser', () => ({
+vi.mock('../../../../../../server/services/media-name-parser', () => ({
     parseMetadataFromName: vi.fn(() => ({ season: undefined, episode: undefined, repack: 0, proper: 0, rerip: 0, hdr: [], videoCodec: 'x264' })),
 }))
 

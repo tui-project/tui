@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { renderSuspended, mountSuspended, mockComponent, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { screen, fireEvent } from '@testing-library/vue'
 import { nextTick, ref } from 'vue'
-import HistoryPage from '../../../app/pages/history.vue'
+import HistoryPage from '../../../../app/pages/history/index.vue'
 
 const listData = ref<{ items: Partial<TrackerRequestResponse>[]; total: number } | null>(null)
 const listError = ref<Error | null>(null)
@@ -66,11 +66,18 @@ describe('history page', () => {
         expect(screen.queryByRole('link', { name: 'Clone' })).toBeNull()
         expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
 
+        await fireEvent.click(screen.getByRole('link', { name: 'View upload request' }))
+        expect(groupExecute).not.toHaveBeenCalled()
         await fireEvent.click(screen.getByText('Movie.2024.mkv'))
         await nextTick()
         const cloneLinks = screen.getAllByRole('link', { name: 'Clone' })
         expect(cloneLinks.map((link) => link.getAttribute('href'))).toEqual(['/upload?source=r1', '/upload?source=r0'])
 
+        const viewLinks = screen.getAllByRole('link', { name: 'View upload request' })
+        for (const link of viewLinks) {
+            expect(link.parentElement?.getAttribute('title')).toBe('View upload request')
+        }
+        expect(viewLinks.map((link) => link.getAttribute('href'))).toEqual(['/history/r1', '/history/r1', '/history/r0'])
         await fireEvent.click(cloneLinks[0]!)
         expect(screen.getByText('Current')).toBeTruthy()
     })
