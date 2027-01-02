@@ -58,7 +58,7 @@ async function onConfirmLogout() {
                 <AppLogo to="/" height="h-10" />
             </template>
             <template #right>
-                <UColorModeButton color="primary" />
+                <UColorModeSelect color="primary" aria-label="Color mode" />
                 <UButton variant="ghost" icon="i-lucide-log-out" aria-label="Log out" @click="confirmLogoutOpen = true" />
             </template>
         </UDashboardNavbar>
