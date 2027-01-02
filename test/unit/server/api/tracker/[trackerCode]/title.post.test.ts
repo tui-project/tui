@@ -24,10 +24,10 @@ beforeEach(() => {
 
 async function loadHandler() {
     vi.doMock('h3', () => ({ createError, readBody, getRouterParam }))
-    vi.doMock('../../../../server/utils/logger', () => ({ createLogger: () => logger }))
-    vi.doMock('../../../../server/services/tracker/tracker-factory', () => ({ createTrackerService }))
+    vi.doMock('../../../../../../server/utils/logger', () => ({ createLogger: () => logger }))
+    vi.doMock('../../../../../../server/services/tracker/tracker-factory', () => ({ createTrackerService }))
 
-    const { default: handler } = await import('../../../../server/api/tracker/[trackerCode]/title.post')
+    const { default: handler } = await import('../../../../../../server/api/tracker/[trackerCode]/title.post')
     return handler
 }
 

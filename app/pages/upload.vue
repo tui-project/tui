@@ -55,7 +55,7 @@ watch(
             currentStep.value = 2
             await fetchRequest(requestId)
 
-            if (requestData.value) {
+            if (requestData.value && requestData.value.folder !== null) {
                 selectedPath.value = {
                     value: requestData.value.filepath,
                     label: requestData.value.filepath,
@@ -119,7 +119,7 @@ async function submitUpload() {
             </div>
         </UCard>
         <UAlert
-            v-else-if="requestError"
+            v-else-if="requestError || requestData?.folder === null"
             color="error"
             title="Unable to reuse this upload request."
             description="The request or its source may no longer be available. You can start a new upload by selecting a source."

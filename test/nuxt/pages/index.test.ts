@@ -59,6 +59,9 @@ describe('index page', () => {
     it('links an existing request to a new upload', async () => {
         useFetchData.value = [{ ...BASE_REQUEST, id: 'upload-1', filepath: '/media/Movie.mkv', status: 'success', trackers: [] }]
         await renderSuspended(IndexPage)
+        const viewLink = screen.getByRole('link', { name: 'View upload request' })
+        expect(viewLink.getAttribute('href')).toBe('/history/upload-1')
+        expect(viewLink.parentElement?.getAttribute('title')).toBe('View upload request')
         const cloneLink = screen.getByRole('link', { name: 'Clone' })
         expect(cloneLink.getAttribute('href')).toBe('/upload?source=upload-1')
         expect(cloneLink.parentElement?.getAttribute('title')).toBe('Clone')

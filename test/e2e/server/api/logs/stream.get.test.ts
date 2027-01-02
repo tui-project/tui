@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { setup } from '../../setup'
+import { setup } from '../../../setup'
 
 const databaseDir = mkdtempSync(join(tmpdir(), 'tui-e2e-db-logs-stream-api-'))
 const logDir = mkdtempSync(join(tmpdir(), 'tui-e2e-log-logs-stream-api-'))

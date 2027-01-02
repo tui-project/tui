@@ -1,7 +1,7 @@
 import { mockNuxtImport, renderSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, ref, type Ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ScreenshotBody, ScreenshotResponse } from '../../../../app/composables/usePostScreenshots'
+import type { ScreenshotBody, ScreenshotResponse } from '../../../app/composables/usePostScreenshots'
 
 const executeMock = vi.fn()
 const pendingRef = ref(false)

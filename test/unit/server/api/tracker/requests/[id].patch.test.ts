@@ -29,15 +29,15 @@ function mockEvent() {
 }
 
 async function loadHandler() {
-    vi.doMock('../../../../server/utils/logger', () => ({ createLogger: () => logger }))
-    vi.doMock('../../../../server/utils/request-validator', () => ({ parseValidatedBody }))
-    vi.doMock('../../../../server/repositories/tracker-request-repository', () => ({
+    vi.doMock('../../../../../../server/utils/logger', () => ({ createLogger: () => logger }))
+    vi.doMock('../../../../../../server/utils/request-validator', () => ({ parseValidatedBody }))
+    vi.doMock('../../../../../../server/repositories/tracker-request-repository', () => ({
         getTrackerRequest,
         resetTrackerRequest,
     }))
-    vi.doMock('../../../../server/services/tracker-upload', () => ({ upload: processTrackerUploadRequest }))
+    vi.doMock('../../../../../../server/services/tracker-upload', () => ({ upload: processTrackerUploadRequest }))
 
-    const { default: handler } = await import('../../../../server/api/tracker/requests/[id].patch')
+    const { default: handler } = await import('../../../../../../server/api/tracker/requests/[id].patch')
     return handler
 }
 

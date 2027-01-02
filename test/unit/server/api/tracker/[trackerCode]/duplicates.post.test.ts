@@ -10,7 +10,7 @@ const logger = {
 const readBody = vi.fn()
 const createError = vi.fn((payload: unknown) => payload)
 const getRouterParam = vi.fn()
-const checkRulesMock = vi.fn()
+const findDuplicatesMock = vi.fn()
 const createTrackerService = vi.fn()
 
 beforeEach(() => {
@@ -18,23 +18,23 @@ beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
     vi.stubGlobal('getRouterParam', getRouterParam)
-    getRouterParam.mockReturnValue('ULCX')
-    createTrackerService.mockResolvedValue({ getTitle: vi.fn(), upload: vi.fn(), checkRules: checkRulesMock })
+    getRouterParam.mockReturnValue('ATH')
+    createTrackerService.mockResolvedValue({ findDuplicates: findDuplicatesMock })
 })
 
 async function loadHandler() {
     vi.doMock('h3', () => ({ createError, readBody, getRouterParam }))
-    vi.doMock('../../../../server/utils/logger', () => ({ createLogger: () => logger }))
-    vi.doMock('../../../../server/services/tracker/tracker-factory', () => ({ createTrackerService }))
+    vi.doMock('../../../../../../server/utils/logger', () => ({ createLogger: () => logger }))
+    vi.doMock('../../../../../../server/services/tracker/tracker-factory', () => ({ createTrackerService }))
 
-    const { default: handler } = await import('../../../../server/api/tracker/[trackerCode]/rules.post')
+    const { default: handler } = await import('../../../../../../server/api/tracker/[trackerCode]/duplicates.post')
     return handler
 }
 
 const validMetadata = {
     title: 'Movie',
     originalTitle: 'Movie',
-    releaseGroup: 'YIFY',
+    releaseGroup: 'GROUP',
     mediaType: 'movie',
     year: 2024,
     language: ['English'],
@@ -57,30 +57,30 @@ const validMetadata = {
     hasEnglishSubs: false,
 }
 
-describe('POST /api/tracker/[trackerCode]/rules route handler', () => {
-    it('returns violations from the tracker service', async () => {
-        const violations = [{ rule: 'banned_release_group', message: 'Release group "YIFY" is banned on ULCX.' }]
+describe('POST /api/tracker/[trackerCode]/duplicates route handler', () => {
+    it('returns duplicates from the tracker service', async () => {
+        const duplicates = [{ name: 'Movie.2024.1080p.BluRay.ENCODE.x264-GROUP', url: 'https://tracker.example.com/torrents/1', trumpable: false }]
         readBody.mockResolvedValue({ metadata: validMetadata })
-        checkRulesMock.mockReturnValue(violations)
+        findDuplicatesMock.mockResolvedValue(duplicates)
         const handler = await loadHandler()
 
         const result = await handler({} as never)
 
-        expect(result).toEqual({ violations })
-        expect(createTrackerService).toHaveBeenCalledWith('ULCX')
-        expect(checkRulesMock).toHaveBeenCalledWith(expect.objectContaining({ releaseGroup: 'YIFY' }))
-        expect(logger.trace).toHaveBeenCalledWith('Tracker rules check request received.', { trackerCode: 'ULCX' })
-        expect(logger.trace).toHaveBeenCalledWith('Tracker rules checked.', { trackerCode: 'ULCX', count: violations.length })
+        expect(result).toEqual({ duplicates })
+        expect(createTrackerService).toHaveBeenCalledWith('ATH')
+        expect(findDuplicatesMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Movie' }))
+        expect(logger.trace).toHaveBeenCalledWith('Tracker duplicates check request received.', { trackerCode: 'ATH' })
+        expect(logger.trace).toHaveBeenCalledWith('Tracker duplicates checked.', { trackerCode: 'ATH', count: 1 })
     })
 
-    it('returns an empty violations array when no rules are violated', async () => {
-        readBody.mockResolvedValue({ metadata: { ...validMetadata, releaseGroup: 'BHDStudio' } })
-        checkRulesMock.mockReturnValue([])
+    it('returns an empty duplicates array when no duplicates are found', async () => {
+        readBody.mockResolvedValue({ metadata: validMetadata })
+        findDuplicatesMock.mockResolvedValue([])
         const handler = await loadHandler()
 
         const result = await handler({} as never)
 
-        expect(result).toEqual({ violations: [] })
+        expect(result).toEqual({ duplicates: [] })
     })
 
     it('rejects a request with missing metadata', async () => {
@@ -88,7 +88,7 @@ describe('POST /api/tracker/[trackerCode]/rules route handler', () => {
         const handler = await loadHandler()
 
         await expect(handler({} as never)).rejects.toEqual({ statusCode: 400, message: 'invalid_request' })
-        expect(logger.warn).toHaveBeenCalledWith('Rejected tracker rules request with invalid payload.', expect.objectContaining({ trackerCode: 'ULCX' }))
+        expect(logger.warn).toHaveBeenCalledWith('Rejected tracker duplicates request with invalid payload.', expect.objectContaining({ trackerCode: 'ATH' }))
     })
 
     it('rejects a request with invalid metadata', async () => {
@@ -96,6 +96,6 @@ describe('POST /api/tracker/[trackerCode]/rules route handler', () => {
         const handler = await loadHandler()
 
         await expect(handler({} as never)).rejects.toEqual({ statusCode: 400, message: 'invalid_request' })
-        expect(logger.warn).toHaveBeenCalledWith('Rejected tracker rules request with invalid payload.', expect.objectContaining({ trackerCode: 'ULCX' }))
+        expect(logger.warn).toHaveBeenCalledWith('Rejected tracker duplicates request with invalid payload.', expect.objectContaining({ trackerCode: 'ATH' }))
     })
 })

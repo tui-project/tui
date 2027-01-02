@@ -16,20 +16,20 @@ beforeEach(() => {
 })
 
 async function loadService() {
-    vi.doMock('../../../../server/services/image-upload/imgbb', () => ({
+    vi.doMock('../../../../../server/services/image-upload/imgbb', () => ({
         createImgbbImageUploadProvider,
     }))
-    vi.doMock('../../../../server/repositories/settings-repository', () => ({
+    vi.doMock('../../../../../server/repositories/settings-repository', () => ({
         getSettings,
     }))
-    vi.doMock('../../../../server/utils/logger', () => ({
+    vi.doMock('../../../../../server/utils/logger', () => ({
         createLogger: () => logger,
     }))
     vi.doMock('h3', () => ({
         createError,
     }))
 
-    return import('../../../../server/services/image-upload/provider')
+    return import('../../../../../server/services/image-upload/provider')
 }
 
 describe('image upload provider factory', () => {

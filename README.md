@@ -93,7 +93,7 @@ These checks cover the rules currently implemented by tui, but they are not exha
 
 ### Prerequisites
 
-- Docker (recommended path) **or** Node.js 26 and pnpm 11.25.0 (the versions used by CI and the Docker build)
+- Docker (recommended path) **or** Node.js 26 and pnpm 12.31.0 (the versions used by CI and the Docker build)
 
 ### Docker (recommended)
 

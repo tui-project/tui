@@ -71,8 +71,19 @@ async function handleRetry(request: TrackerRequestResponse) {
                 <UCard v-for="request in requests" :key="request.id" variant="outline">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-2 mt-auto">
-                            <div v-if="hasFinalStatus(request.status)" class="flex gap-2">
-                                <UTooltip text="Clone">
+                            <div class="flex gap-2">
+                                <UTooltip text="View upload request">
+                                    <UButton
+                                        :to="{ name: 'history-id', params: { id: request.id } }"
+                                        size="sm"
+                                        variant="soft"
+                                        color="neutral"
+                                        icon="i-lucide-eye"
+                                        square
+                                        aria-label="View upload request"
+                                    />
+                                </UTooltip>
+                                <UTooltip v-if="hasFinalStatus(request.status)" text="Clone">
                                     <UButton
                                         :to="{ path: '/upload', query: { source: request.id } }"
                                         size="sm"
