@@ -46,6 +46,21 @@ describe('default layout', () => {
         expect(screen.getByText('slot content')).toBeDefined()
     })
 
+    it('lets the user switch from dark mode to the system preference', async () => {
+        const user = userEvent.setup({ delay: null })
+        await renderSuspended(DefaultLayout)
+        const picker = screen.getByRole('button', { name: 'Color mode' })
+
+        await user.click(picker)
+        expect(screen.getByRole('option', { name: 'Light' })).toBeDefined()
+        await user.click(screen.getByRole('option', { name: 'Dark' }))
+        expect(picker.textContent).toContain('Dark')
+
+        await user.click(picker)
+        await user.click(screen.getByRole('option', { name: 'System' }))
+        expect(picker.textContent).toContain('System')
+    })
+
     it('opens and closes logout modal with cancel', async () => {
         const user = userEvent.setup({ delay: null })
 
